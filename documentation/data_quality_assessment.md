@@ -123,6 +123,8 @@ The seven completed-delivery records are:
 | Pending Dispatch | 26 |
 | **Total** | **101** |
 
+**Supporting analysis:** The PivotTable is retained in the `Shipment Status Analysis` worksheet of `clinical_supply_analysis.xlsx`. It groups the trailing-whitespace variation with `Delivered` (22 records total), while the detailed findings above distinguish the original value (21) from the whitespace variant (1).
+
 **Additional observations:**
 
 - SHP-0064 is the only record with status `Pending`. It has 24 Kits Requested and 24 Kits Shipped, a Delivery Date three days after its Ship Date, and Notes stating "Routine resupply". This may indicate a status inconsistency, but the intended business definition requires confirmation.
