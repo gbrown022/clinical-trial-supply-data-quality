@@ -8,6 +8,14 @@
 Thumbs.db
 desktop.ini
 
-# Python cache (if we add Python later)
+# Python cache 
 __pycache__/
 *.py[cod]
+
+# Python virtual environment
+.venv/
+
+# Environment variables and local secrets
+.env
+.env.*
+!.env.example
