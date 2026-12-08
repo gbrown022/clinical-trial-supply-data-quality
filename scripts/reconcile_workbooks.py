@@ -1,6 +1,7 @@
 
 from pathlib import Path
 import pandas as pd
+import numpy as np
 
 
 # ============================================================
@@ -121,9 +122,68 @@ if not key_comparison["Match"].all():
 
 print("Record identity counts: PASS")
 
+# ============================================================
+# 5. VALIDATE DOCUMENTED NUMERIC CONVERSIONS
+# ============================================================
+
+# These six values were originally stored as text in Excel.
+# The cleaned workbook should contain the corresponding numbers.
+EXPECTED_CONVERSIONS = {
+    "SHP-0020": 24,
+    "SHP-0070": 24,
+    "SHP-0087": 24,
+    "SHP-0008": 36,
+    "SHP-0053": 12,
+    "SHP-0038": 60,
+}
+
+# Check that each shipment has the expected value in both workbooks.
+for shipment_id, expected_value in EXPECTED_CONVERSIONS.items():
+
+    raw_value = raw.loc[
+        raw["Shipment ID"] == shipment_id,
+        "Kits Requested"
+    ]
+
+    cleaned_value = cleaned.loc[
+        cleaned["Shipment ID"] == shipment_id,
+        "Kits Requested"
+    ]
+
+    # Each shipment ID should identify exactly one record.
+    if len(raw_value) != 1 or len(cleaned_value) != 1:
+        raise ValueError(
+            f"{shipment_id}: expected exactly one record in each workbook."
+        )
+
+    # Extract the value from the matching row.
+    raw_value = raw_value.iloc[0]
+    cleaned_value = cleaned_value.iloc[0]
+
+    # Both workbooks should contain the expected numeric value.
+    if raw_value != expected_value:
+        raise ValueError(
+            f"{shipment_id}: unexpected raw value {raw_value}."
+        )
+
+    if cleaned_value != expected_value:
+        raise ValueError(
+            f"{shipment_id}: unexpected cleaned value {cleaned_value}."
+        )
+
+    # Verify that the cleaned value is numeric.
+    # bool is excluded because Python treats True and False as integers.
+
+    if not isinstance(cleaned_value, np.number):
+        raise ValueError(
+            f"{shipment_id}: cleaned value is not numeric."
+        )
+
+print("Documented numeric conversions: PASS")
+
 
 # ============================================================
-# 5. VALIDATE THE EXPANDED MATCHING KEY
+# 6. VALIDATE THE EXPANDED MATCHING KEY
 # ============================================================
 
 # SHP-0013 occurs twice with identical six-field identities.
@@ -162,7 +222,7 @@ print("Expanded matching key uniqueness: PASS")
 
 
 # ============================================================
-# 6. ALIGN THE RECORDS FOR COMPARISON
+# 7. ALIGN THE RECORDS FOR COMPARISON
 # ============================================================
 
 # set_index() makes our matching fields the index of each DataFrame.
@@ -183,9 +243,26 @@ COMPARE_COLUMNS = [
 raw_compare = raw_indexed[COMPARE_COLUMNS].copy()
 cleaned_compare = cleaned_indexed[COMPARE_COLUMNS].copy()
 
+# Verify that missing values occur in the same records
+# and columns in both workbooks.
+# Compare the locations of missing values.
+missing_location_differences = raw_indexed.isna().compare(
+    cleaned_indexed.isna()
+)
+
+if not missing_location_differences.empty:
+    print("\nMissing-value location discrepancies:")
+    print(missing_location_differences.to_string())
+
+    raise ValueError(
+        "Missing values do not occur in the same records."
+    )
+
+print("Missing-value locations: PASS")
+
 
 # ============================================================
-# 7. IDENTIFY THE DOCUMENTED WHITESPACE CORRECTION
+# 8. IDENTIFY THE DOCUMENTED WHITESPACE CORRECTION
 # ============================================================
 
 # First, compare the original values without changing anything.
@@ -238,7 +315,7 @@ print(f"  Cleaned: {cleaned_status!r}")
 
 
 # ============================================================
-# 8. COMPARE VALUES, EXCLUDING ONLY THE VERIFIED CORRECTION
+# 9. COMPARE VALUES, EXCLUDING ONLY THE VERIFIED CORRECTION
 # ============================================================
 
 # Make comparison copies so neither original DataFrame is modified.
@@ -266,7 +343,7 @@ if not unexpected_differences.empty:
 
 
 # ============================================================
-# 9. FINAL RESULT
+# 10. FINAL RESULT
 # ============================================================
 
 print("\n" + "=" * 50)
@@ -278,3 +355,4 @@ if unexpected_differences.empty:
 else:
     print("RECONCILIATION RESULT: REVIEW REQUIRED")
     print("Unexpected differences were found.")
+    raise SystemExit(1)
