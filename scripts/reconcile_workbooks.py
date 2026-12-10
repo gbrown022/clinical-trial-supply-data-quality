@@ -23,19 +23,36 @@ CLEANED_FILE = PROJECT_ROOT / "workbook" / "clinical_supply_cleaned.xlsx"
 
 # read_excel() loads an Excel worksheet into a pandas DataFrame.
 # A DataFrame is essentially a table of rows and columns.
-raw = pd.read_excel(
-    RAW_FILE,
-    sheet_name="Raw Supply Data"
-)
 
-# The cleaned worksheet has 14 actual data columns.
-# usecols prevents the two blank trailing Excel columns from loading.
-cleaned = pd.read_excel(
-    CLEANED_FILE,
-    sheet_name="Cleaned Supply Data",
-    usecols=range(14)
-)
+try:
 
+    raw = pd.read_excel(
+        RAW_FILE,
+        sheet_name="Raw Supply Data"
+    )
+
+    # The cleaned worksheet has 14 actual data columns.
+    # usecols prevents the two blank trailing Excel columns from loading.
+    cleaned = pd.read_excel(
+        CLEANED_FILE,
+        sheet_name="Cleaned Supply Data",
+        usecols=range(14)
+    )
+
+except FileNotFoundError as e:
+    raise FileNotFoundError(
+        f"Required workbook not found: {e.filename}"
+    ) from e
+
+except ValueError as e:
+    raise ValueError(
+        f"Unable to read the Excel workbook: {e}"
+    ) from e
+
+except Exception as e:
+    raise RuntimeError(
+        f"Unexpected error loading workbooks: {e}"
+    ) from e
 
 # ============================================================
 # 3. BASIC STRUCTURAL VALIDATION
@@ -126,8 +143,9 @@ print("Record identity counts: PASS")
 # 5. VALIDATE DOCUMENTED NUMERIC CONVERSIONS
 # ============================================================
 
-# These six values were originally stored as text in Excel.
-# The cleaned workbook should contain the corresponding numbers.
+# These six values were identified as text-formatted in the
+# original Excel workbook and converted to numeric values.
+# The checks below verify the expected values in both workbooks.
 EXPECTED_CONVERSIONS = {
     "SHP-0020": 24,
     "SHP-0070": 24,
@@ -265,14 +283,6 @@ print("Missing-value locations: PASS")
 # 8. IDENTIFY THE DOCUMENTED WHITESPACE CORRECTION
 # ============================================================
 
-# First, compare the original values without changing anything.
-# compare() displays only cells that differ.
-# "self" means the raw value; "other" means the cleaned value.
-original_differences = raw_compare.compare(
-    cleaned_compare,
-    keep_equal=False
-)
-
 # We expect exactly one documented difference:
 # SHP-0093 had a trailing space removed from Shipment Status.
 #
@@ -286,6 +296,17 @@ status_record_key = (
     "SHP-0093",
     "Routine resupply",
 )
+
+# Confirm the expected record exists in both workbooks.
+if status_record_key not in raw_indexed.index:
+    raise ValueError(
+        "Expected SHP-0093 record not found in raw workbook."
+    )
+
+if status_record_key not in cleaned_indexed.index:
+    raise ValueError(
+        "Expected SHP-0093 record not found in cleaned workbook."
+    )
 
 # Extract the original and cleaned status values for that record.
 raw_status = raw_indexed.loc[
