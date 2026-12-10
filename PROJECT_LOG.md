@@ -50,7 +50,6 @@ Profile the source data and document data-quality findings before making changes
 - 1 repeated Shipment ID was identified: SHP-0013.
 
 ### Status
-
 Initial profiling checks completed for selected fields. Findings and recommended actions documented in the data quality assessment. Additional profiling may be performed as needed during the cleaning and validation phases.
 
 ### Next Step
@@ -94,3 +93,72 @@ Targeted reconciliation checks completed and documented. Full field-by-field rec
 
 ### Next Step
 Evaluate and implement a repeatable programmatic reconciliation process using Python, including record matching, expected transformation handling, and exception reporting.
+
+## 2026-12-07: Initial Python Reconciliation Script
+
+### Work Completed
+- Created `scripts/reconcile_workbooks.py` using Python and pandas.
+- Established project-relative file paths for the raw and cleaned workbooks.
+- Loaded the source worksheets into pandas DataFrames.
+- Implemented structural checks for column names, column order, record counts, and missing-value counts.
+- Added record identity validation using six identifying fields.
+- Investigated the repeated Shipment ID and developed an expanded matching key using Notes to distinguish the two SHP-0013 records.
+
+### Key Results
+- Successfully loaded both workbooks.
+- Confirmed that both datasets contain 101 records.
+- Established initial structural and record identity validation.
+- Created the foundation for repeatable programmatic reconciliation.
+
+### Status
+The initial Python reconciliation script was operational. Further development was needed to validate documented transformations and compare corresponding records field by field.
+
+### Next Step
+Implement transformation checks, record alignment, and field-by-field comparison.
+
+## 2026-12-08: Python Reconciliation Development and Validation
+
+### Work Completed
+- Added checks for the six documented Kits Requested numeric conversions.
+- Added numeric-type validation for the corresponding cleaned values.
+- Implemented record alignment using the expanded matching key.
+- Added field-by-field comparison of raw and cleaned records.
+- Implemented verification of the documented SHP-0093 trailing-space correction.
+- Added record-level missing-value location validation.
+- Added detailed reporting of missing-value discrepancies.
+- Implemented a nonzero exit status when unexpected differences are found.
+- Tested both successful and unsuccessful reconciliation paths.
+
+### Key Results
+- All six expected numeric values passed validation.
+- The SHP-0093 status correction was verified.
+- Missing-value locations matched between aligned datasets.
+- Zero unexpected field differences were reported.
+- The normal reconciliation run returned PASS.
+- The deliberately triggered failure test returned REVIEW REQUIRED.
+
+### Status
+The Python reconciliation script now performs structural, identity, transformation, missing-value, and field-level validation. Both normal and failure paths were tested successfully.
+
+### Next Step
+Verify the Git checkpoint and continue development with further validation or usability improvements.
+
+## 2026-12-10: Git Checkpoint Confirmed and Project Log Updated
+
+### Work Completed
+- Verified the repository working-tree status from the project root.
+- Confirmed that `scripts/reconcile_workbooks.py` had no outstanding changes.
+- Confirmed that the only remaining working-tree changes were the modified cleaned workbook and an untracked workbook backup; both remain intentionally local and unstaged.
+- Verified the latest commit and remote tracking reference with `git log -3 --oneline`.
+- Updated this project log to reflect the completed and verified checkpoint.
+
+### Key Results
+- Commit `b78b3c7` (`Improve reconciliation validation and error handling`) is the local `HEAD` and matches `origin/main`.
+- The prior reconciliation script commit is `f8c39c3` (`Add Python workbook reconciliation script`).
+- No workbook files were included in the verified checkpoint.
+
+### Status
+The December 8 reconciliation validation improvements are committed and pushed to GitHub. The project log now reflects the verified repository state. The cleaned workbook and dated backup remain local and unstaged.
+
+### Next Step
+Resume project development from the current working state. Select the next useful improvement based on the remaining validation and portfolio goals, rather than revisiting completed checks.
