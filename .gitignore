@@ -19,3 +19,7 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+
+# Local workbook backups
+workbook/*_backup_*.xlsx
